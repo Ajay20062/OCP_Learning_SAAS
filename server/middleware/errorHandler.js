@@ -1,18 +1,22 @@
 import logger from '../services/logger.js'
 
-export default function errorHandler(err, req, res, next) {
-  const status = err.status || 500
-  const message = err.message || 'Internal Server Error'
+export function notFoundHandler(req, res) {
+  res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` })
+}
 
-  logger.error('%s %s %d %o', req.method, req.originalUrl, status, { message: err.message, stack: err.stack })
+export function errorHandler(err, req, res, next) {
+  logger.error('Unhandled request error', {
+    message: err.message,
+    stack: err.stack,
+    path: req.originalUrl,
+    method: req.method,
+  })
 
-  // hide stack traces in production
-  const payload = {
-    message,
+  if (res.headersSent) {
+    return next(err)
   }
-  if (process.env.NODE_ENV !== 'production') {
-    payload.stack = err.stack
-  }
 
-  res.status(status).json(payload)
+  res.status(err.statusCode || 500).json({
+    message: err.message || 'Internal server error',
+  })
 }
