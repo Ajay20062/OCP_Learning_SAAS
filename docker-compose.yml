@@ -1,34 +1,37 @@
 version: '3.9'
 
 services:
-  mongo:
-    image: mongo:7
-    container_name: ocp-learning-saas-mongo
+  mysql:
+    image: mysql:8.0
+    container_name: ocp-learning-saas-mysql
     restart: unless-stopped
-    volumes:
-      - mongo_data:/data/db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ocp_learning_saas
     ports:
-      - '27017:27017'
+      - '3306:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
 
   app:
     build: .
     container_name: ocp-learning-saas-app
     depends_on:
-      - mongo
+      - mysql
     working_dir: /app/server
     command: ["node", "index.js"]
     ports:
       - '5000:5000'
     environment:
       NODE_ENV: production
-      MONGO_URI: mongodb://mongo:27017/ocp-learning-saas
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: ocp_learning_saas
       JWT_SECRET: your_jwt_secret
-      CLIENT_URL: http://localhost:5173
-      STRIPE_SECRET_KEY: your_stripe_secret_key
-      STRIPE_WEBHOOK_SECRET: your_stripe_webhook_secret
-      STRIPE_PRICE_STARTER: price_id_for_starter_plan
-      STRIPE_PRICE_PRO: price_id_for_pro_plan
+      CLIENT_URL: http://localhost:5000
     restart: unless-stopped
 
 volumes:
-  mongo_data:
+  mysql_data:
