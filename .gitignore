@@ -9,5 +9,6 @@ yarn-error.log*
 coverage/
 *.local
 .vscode/
+.idea/
 *.env
 server/.env
