@@ -10,7 +10,7 @@ function toast(message) {
 }
 
 if (getToken()) {
-  window.location.href = '/dashboard.html'
+  window.location.href = '/frontend/dashboard.html'
 }
 
 document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -23,7 +23,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
       body: JSON.stringify({ email, password }),
     })
     setToken(result.token)
-    window.location.href = '/dashboard.html'
+    window.location.href = '/frontend/dashboard.html'
   } catch (error) {
     toast(error.message)
   }
