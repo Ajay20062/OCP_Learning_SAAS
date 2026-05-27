@@ -1,57 +1,37 @@
 import express from 'express'
-import OpenAI from 'openai'
 import { protect } from '../middleware/auth.js'
-import Note from '../models/Note.js'
+import { getDbPool } from '../config/db.js'
+import asyncHandler from '../utils/asyncHandler.js'
 
 const router = express.Router()
 router.use(protect)
 
-const openaiEnabled = Boolean(process.env.OPENAI_API_KEY)
-const openai = openaiEnabled ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null
+router.get('/', asyncHandler(async (req, res) => {
+  const pool = getDbPool()
+  const [rows] = await pool.query(
+    `SELECT id, module_id AS moduleId, title, content, created_at AS createdAt
+     FROM notes
+     WHERE user_id = ?
+     ORDER BY created_at DESC`,
+    [req.user.id],
+  )
+  res.json(rows)
+}))
 
-router.get('/', async (req, res) => {
-  const notes = await Note.find({ user: req.user._id }).sort({ createdAt: -1 })
-  res.json(notes)
-})
-
-router.post('/generate', async (req, res) => {
-  const { moduleId, prompt } = req.body
-  if (!moduleId || !prompt) {
-    return res.status(400).json({ message: 'moduleId and prompt are required' })
+router.post('/', asyncHandler(async (req, res) => {
+  const { moduleId, title, content } = req.body
+  if (!moduleId || !title || !content) {
+    return res.status(400).json({ message: 'moduleId, title and content are required' })
   }
 
-  let content = `AI-generated notes for module ${moduleId}: ${prompt.trim().slice(0, 120)}...`
-
-  if (openaiEnabled) {
-    try {
-      const response = await openai.chat.completions.create({
-        model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
-        messages: [
-          {
-            role: 'system',
-            content: 'You are an AI assistant that writes concise learning notes and summaries.',
-          },
-          {
-            role: 'user',
-            content: `Write study notes for module ${moduleId} with the following focus: ${prompt}`,
-          },
-        ],
-        max_tokens: 450,
-      })
-      content = response.choices?.[0]?.message?.content || content
-    } catch (error) {
-      console.warn('OpenAI generate notes error:', error.message)
-    }
-  }
-
-  const note = await Note.create({
-    user: req.user._id,
+  const pool = getDbPool()
+  await pool.query('INSERT INTO notes (user_id, module_id, title, content) VALUES (?, ?, ?, ?)', [
+    req.user.id,
     moduleId,
-    title: `Quick notes for module ${moduleId}`,
+    title,
     content,
-  })
-
-  res.json(note)
-})
+  ])
+  res.status(201).json({ message: 'Note created' })
+}))
 
 export default router

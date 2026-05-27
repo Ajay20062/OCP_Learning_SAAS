@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken'
-import User from '../models/User.js'
+import { getDbPool } from '../config/db.js'
 
 export async function protect(req, res, next) {
   const authHeader = req.headers.authorization || ''
@@ -10,8 +10,10 @@ export async function protect(req, res, next) {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'supersecretjwt')
-    const user = await User.findById(decoded.id).select('-password')
+    const decoded = jwt.verify(token, process.env.JWT_SECRET)
+    const pool = getDbPool()
+    const [rows] = await pool.query('SELECT id, email, full_name, role FROM users WHERE id = ?', [decoded.id])
+    const user = rows[0]
 
     if (!user) {
       return res.status(401).json({ message: 'Invalid token' })

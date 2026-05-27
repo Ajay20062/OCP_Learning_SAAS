@@ -1,59 +1,40 @@
 import express from 'express'
 import { protect } from '../middleware/auth.js'
-import { modules } from '../data/modules.js'
-import Progress from '../models/Progress.js'
+import { getDbPool } from '../config/db.js'
+import asyncHandler from '../utils/asyncHandler.js'
 
 const router = express.Router()
 router.use(protect)
 
-router.get('/', async (req, res) => {
-  const progressRecords = await Progress.find({ user: req.user._id })
-  const progressMap = progressRecords.reduce((acc, item) => {
-    acc[item.moduleId] = item.progress
-    return acc
-  }, {})
+router.get('/', asyncHandler(async (req, res) => {
+  const pool = getDbPool()
+  const [rows] = await pool.query(
+    `SELECT m.id, m.title, m.description, COALESCE(p.progress, 0) AS progress
+     FROM modules m
+     LEFT JOIN module_progress p ON p.module_id = m.id AND p.user_id = ?
+     ORDER BY m.id ASC`,
+    [req.user.id],
+  )
+  res.json(rows)
+}))
 
-  const results = modules.map(module => ({
-    ...module,
-    progress: progressMap[module.id] || 0
-  }))
-  res.json(results)
-})
-
-router.get('/:id', async (req, res) => {
+router.post('/:id/progress', asyncHandler(async (req, res) => {
   const moduleId = Number(req.params.id)
-  const module = modules.find(m => m.id === moduleId)
-  if (!module) {
-    return res.status(404).json({ message: 'Module not found' })
+  const progress = Number(req.body.progress)
+
+  if (Number.isNaN(moduleId) || Number.isNaN(progress) || progress < 0 || progress > 100) {
+    return res.status(400).json({ message: 'Invalid module id or progress' })
   }
 
-  const progressRecord = await Progress.findOne({ user: req.user._id, moduleId })
-  res.json({
-    ...module,
-    progress: progressRecord ? progressRecord.progress : 0
-  })
-})
-
-router.post('/:id/progress', async (req, res) => {
-  const moduleId = Number(req.params.id)
-  const { progress } = req.body
-  const module = modules.find(m => m.id === moduleId)
-  if (!module) {
-    return res.status(404).json({ message: 'Module not found' })
-  }
-
-  const value = Number(progress)
-  if (Number.isNaN(value) || value < 0 || value > 100) {
-    return res.status(400).json({ message: 'Progress must be between 0 and 100' })
-  }
-
-  const record = await Progress.findOneAndUpdate(
-    { user: req.user._id, moduleId },
-    { progress: value, updatedAt: new Date() },
-    { upsert: true, new: true }
+  const pool = getDbPool()
+  await pool.query(
+    `INSERT INTO module_progress (user_id, module_id, progress)
+     VALUES (?, ?, ?)
+     ON DUPLICATE KEY UPDATE progress = VALUES(progress), updated_at = CURRENT_TIMESTAMP`,
+    [req.user.id, moduleId, progress],
   )
 
-  res.json(record)
-})
+  res.json({ message: 'Progress updated' })
+}))
 
 export default router
