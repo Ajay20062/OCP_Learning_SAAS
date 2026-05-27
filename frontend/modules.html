@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Courses - Coursera Style LMS</title>
+    <link rel="stylesheet" href="./modules.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <h1>Coursera Style LMS</h1>
+        <a class="nav-btn" href="/dashboard.html">Dashboard</a>
+        <a class="nav-btn active" href="/modules.html">Courses</a>
+        <a class="nav-btn" href="/notes.html">Notes</a>
+      </aside>
+      <main class="content">
+        <header class="topbar">
+          <h2>Courses</h2>
+          <button id="logout-btn" class="ghost">Logout</button>
+        </header>
+        <div id="module-list" class="stack"></div>
+      </main>
+    </div>
+    <script src="./common.js"></script>
+    <script src="./modules.js"></script>
+  </body>
+</html>

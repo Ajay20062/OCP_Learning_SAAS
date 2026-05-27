@@ -1,0 +1,28 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --panel: #121a2f;
+  --panel-2: #1a2540;
+  --line: #273458;
+  --text: #e7ecff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Inter, "Segoe UI", sans-serif;
+  background: radial-gradient(circle at 20% 0%, #142240, var(--bg));
+  color: var(--text);
+}
+.app-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.sidebar { border-right: 1px solid var(--line); padding: 20px; background: rgba(8, 12, 23, 0.9); }
+.sidebar h1 { margin: 0 0 20px; font-size: 20px; }
+.nav-btn { display: block; width: 100%; border: 1px solid var(--line); color: var(--text); padding: 10px 12px; border-radius: 8px; text-decoration: none; margin-bottom: 8px; }
+.nav-btn.active, .nav-btn:hover { background: var(--panel-2); border-color: #3e4f7d; }
+.content { padding: 24px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.stack { display: grid; gap: 12px; margin-top: 14px; }
+.module-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.progress-wrap { display: flex; align-items: center; gap: 8px; }
+.progress-wrap input { width: 90px; }
+input, button { border-radius: 8px; border: 1px solid var(--line); background: #0e1528; color: var(--text); padding: 10px; font: inherit; }
+button { background: transparent; cursor: pointer; }

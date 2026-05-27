@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Coursera Style LMS</title>
+    <link rel="stylesheet" href="./dashboard.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <h1>Coursera Style LMS</h1>
+        <a class="nav-btn active" href="/dashboard.html">Dashboard</a>
+        <a class="nav-btn" href="/modules.html">Courses</a>
+        <a class="nav-btn" href="/notes.html">Notes</a>
+      </aside>
+      <main class="content">
+        <header class="topbar">
+          <h2>Dashboard</h2>
+          <button id="logout-btn" class="ghost">Logout</button>
+        </header>
+        <div class="grid">
+          <article class="card stat">
+            <p>Total Courses</p>
+            <h3 id="total-modules">0</h3>
+          </article>
+          <article class="card stat">
+            <p>Avg Progress</p>
+            <h3 id="avg-progress">0%</h3>
+          </article>
+        </div>
+      </main>
+    </div>
+    <script src="./common.js"></script>
+    <script src="./dashboard.js"></script>
+  </body>
+</html>
